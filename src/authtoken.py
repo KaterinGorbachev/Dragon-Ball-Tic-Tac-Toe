@@ -15,11 +15,11 @@ def write_token(data:dict):
     '''
     payload = {
         **data, 
-        'date': datetime.now(tz=timezone.utc)
+        'date': datetime.now(tz=timezone.utc).isoformat()  # Convert datetime to ISO format string
     }
     token = jwt.encode(payload, key=os.getenv('SECRET'), algorithm='HS256')
 
-    return token.encode('UTF-8')
+    return token  # jwt.encode already returns a string
 
 
 #======= Validate token ==============
