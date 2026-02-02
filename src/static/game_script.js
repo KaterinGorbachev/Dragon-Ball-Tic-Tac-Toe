@@ -19,7 +19,15 @@ document.addEventListener('DOMContentLoaded', function() {
     const winsEl = document.getElementById('wins');
     const lossesEl = document.getElementById('losses');
     const drawsEl = document.getElementById('draws');
-    
+    const ki =  document.getElementById('ki');
+    const parsedKi = Number(
+        ki.outerText.slice(3).replace(/\./g, '')
+    )
+    let dragon_ball_ki = Number.isNaN(parsedKi)
+    ? 500000000
+    : parsedKi
+
+       
     // Initialize
     updateStatsDisplay();
     initializeGame();
@@ -90,7 +98,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     saveStats();
                 }
             }
-        }, 550);
+        }, 500);
     }
     
     function checkWinner(player) {
@@ -121,12 +129,17 @@ document.addEventListener('DOMContentLoaded', function() {
             if (checkWinnerForBoard(boardCopy, '✨')) return move;
         }
         
-        // Try to block player
-        for (let move of available) {
-            const boardCopy = [...board];
-            boardCopy[move] = '🐉';
-            if (checkWinnerForBoard(boardCopy, '🐉')) return move;
+        // Try to block player only if ki card is high
+        if( dragon_ball_ki >= 500000000) {
+            console.log('hard_level');
+            
+            for (let move of available) {
+                const boardCopy = [...board];
+                boardCopy[move] = '🐉';
+                if (checkWinnerForBoard(boardCopy, '🐉')) return move;
+            } 
         }
+        
         
         // Take center
         if (available.includes(4)) return 4;
@@ -196,5 +209,6 @@ document.addEventListener('DOMContentLoaded', function() {
         gameResult = null;
         gameStatusDiv.style.display = 'none';
         initializeGame();
+        window.location.reload()
     };
 });

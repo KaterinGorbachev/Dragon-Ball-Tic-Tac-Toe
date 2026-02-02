@@ -30,6 +30,16 @@ def dashboard():
     
     try: 
         character = requests.get(f"https://dragonball-api.com/api/characters/{character_number}")
+        
+        if character.status_code == 400:
+            print(character.status_code)
+            return render_template(
+                'dashboard.html',
+                title = 'Dragon Ball TicTactoe',
+                data = ({'name':'Computer', 'ki':'0.0', 'affiliation':'Robot', 'image':''}) 
+            )
+
+
         data = character.json()               
         
         return render_template(
