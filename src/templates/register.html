@@ -1,21 +1,58 @@
 {% extends "layout.html" %}
 {% block title %}{{ title }} {% endblock %}
+{% block header %} 
+<a href="{{ url_for('index') }}" class="px-6 py-3 rounded-full
+            border-2 border-orange-500
+            text-orange-400 font-semibold
+            hover:bg-orange-500 hover:text-black
+            transition">Home</a>
+{% endblock %}
 {% block content %}
-<main>
-    <form action="{{ url_for('routes_auth.register') }}" method="post">
+
+
+<main class="flex flex-col items-start justify-between w-full py-8 px-10 gap-[2rem]">
+    <h2 class="text-xl md:text-2xl font-bold text-orange-100 tracking-wide">Registrate</h2>
+    <form action="{{ url_for('routes_auth.register') }}" method="post" class="flex flex-col gap-[1rem]">
         <div>
-            <label for="name">Nick:</label>
-            <input type="text" name="name" placeholder="Enter your name" required>
+            <label for="name" class="text-sm font-bold text-orange-200 tracking-wide">Nick:</label>
+            <input type="text" name="name" placeholder="Enter your name" 
+            class="w-full px-4 py-3
+         rounded-xl
+         bg-black text-white
+         border border-zinc-700
+         focus:outline-none focus:ring-2 focus:ring-orange-500
+         placeholder-gray-500
+         transition"required>
         </div>
         <div>
-            <label for="password">Password:</label>
-            <input type="password" name="password" placeholder="Enter password minimum 6 characters" required>
+            <label for="password" class="text-sm font-bold text-orange-200 tracking-wide">Password:</label>
+            <input type="password" name="password" placeholder="Enter password minimum 6 characters" 
+            class="w-full px-4 py-3
+         rounded-xl
+         bg-black text-white
+         border border-zinc-700
+         focus:outline-none focus:ring-2 focus:ring-orange-500
+         placeholder-gray-500
+         transition"required>
         </div>
 
-        <button type="submit">Register</button>
+        <button type="submit" class="btn-new-game px-6 py-3 rounded-full
+                    border-2 border-gray-800 bg-gray-800
+                    text-orange-400 font-semibold
+                    hover:bg-emerald-500 hover:border-emerald-500 hover:scale-[1.05] hover:text-black
+                    transition w-full mt-3 cursor-pointer" >Registrate</button>
         
     </form>
+
+    <div class="flex flex-row gap-[1rem] items-end justify-center">
+        <p class="text-sm text-gray-300 mt-1">If you  have an account</p>
+        <a href="{{ url_for('routes_auth.login') }}" class="text-white text-xl underline transition hover:scale-105">Please, log in</a>
+
+    </div>
+
+    
 </main>
+
 
 
 

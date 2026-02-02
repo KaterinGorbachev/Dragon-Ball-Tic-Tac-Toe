@@ -29,17 +29,15 @@ def validate_token(token, output=False):
     '''  
     :param token: jwt token
     :param output: Boolean, toggle token to be returned
+    :return: Decoded token if valid, None if invalid, or decoded data if output=True
     '''
     try: 
+        decoded = jwt.decode(token, os.getenv('SECRET'), algorithms=['HS256'])
         if output: 
-            return jwt.decode(token, os.getenv('SECRET'), algorithms=['HS256'] )
-        
-        jwt.decode(token, os.getenv('SECRET'), algorithms=['HS256'] )
+            return decoded
+        return True  # Token is valid
         
     except jwt.exceptions.DecodeError as e: 
-        response = jsonify({'message': 'Invalid Token'})
-        response.status_code = 401
-
-        return response
+        return False  # Token is invalid
     
     

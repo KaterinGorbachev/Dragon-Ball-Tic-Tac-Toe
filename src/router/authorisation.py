@@ -26,11 +26,24 @@ def connect_data_base_users() -> None:
 #=========== Function to check token ==========================
 @routes_auth.before_request
 def token_requiered():     
+    # Check if user is already logged in (has valid token)
     token = session.get('user_token')
-    if token: 
-        validated = validate_token(token)
-        if not validated: 
-            return redirect(url_for('routes_auth.login'))
+    if token:
+        is_valid = validate_token(token)
+        if is_valid:
+            # User is logged in with valid token
+            # Redirect from login/register to dashboard
+            if request.endpoint in ['routes_auth.login', 'routes_auth.register']:
+                return redirect(url_for('game.dashboard'))
+            return None  # Allow access to other routes
+    
+    # No token or invalid token
+    # Allow access to login and register
+    if request.endpoint in ['routes_auth.login', 'routes_auth.register']:
+        return None
+    
+    # For other routes without token, redirect to login
+    return redirect(url_for('routes_auth.login'))
         
 
 #=========== Register route ==========================
@@ -41,12 +54,12 @@ def register():
         user_password = request.form.get('password', '').strip()
 
         if not user_name or not user_password: 
-            flash('All fields requiered', 'danger')
-            return redirect(url_for('register'))
+            flash('All fields requiered', 'Error')
+            return redirect(url_for('routes_auth.register'))
         
         if len(user_password) < 6:
-            flash('La contraseña ha de contener 6 caracteres minimo.', 'danger')
-            return redirect(url_for('register'))
+            flash('La contraseña ha de contener 6 caracteres minimo.', 'Error')
+            return redirect(url_for('routes_auth.register'))
 
         try: 
             conn = connect_data_base_users()
@@ -55,7 +68,7 @@ def register():
             cursor.execute('SELECT id FROM users WHERE name=%s', (user_name,))
             existing = cursor.fetchone()
             if existing: 
-                flash('Users already registered', 'danger')
+                flash('Users already registered', 'Error')
                 conn.close()
                 return redirect(url_for('routes_auth.register'))
             
@@ -78,8 +91,7 @@ def register():
             session['user_name'] = user_name
             session['user_token'] = write_token(new_user)
             
-            flash('Registro exitoso! Bienvenido', 'success')
-            return redirect(url_for('dashboard'))
+            return redirect(url_for('game.dashboard'))
         
         except mysql.connector.Error as err:
                 if err.errno == errorcode.ER_ACCESS_DENIED_ERROR:
@@ -112,13 +124,14 @@ def login():
         user_password = request.form.get('password', '')
 
         if not user_name: 
-            flash('Todos los campos son obligatorios', 'danger')
-            return jsonify({"message": "Please enter name"}), 401
+            flash('Todos los campos son obligatorios', 'Error')
+            
         elif not user_password: 
-            flash('Todos los campos son obligatorios', 'danger')
-            return jsonify({"message": "Please enter password"}), 401
+            flash('Todos los campos son obligatorios', 'Error')
+            
         elif len(user_password) < 6:
-            flash('La contraseña ha de contener 6 caracteres minimo.', 'danger')
+            flash('La contraseña ha de contener 6 caracteres minimo.', 'Error')
+
         else: 
             try: 
                 conn=connect_data_base_users()
@@ -128,41 +141,45 @@ def login():
                 data_base_user = cursor.fetchone()
 
                 if not data_base_user: 
-                    flash('Credenciales incorectas', 'danger')
-                    return redirect(url_for('login'))
+                    flash('Credenciales incorectas', 'Error')
+                    return redirect(url_for('routes_auth.login'))
                 
                 if not check_password_hash(data_base_user['password_hash'], user_password): 
-                    flash('Credenciales incorectas', 'danger')
-                    return redirect(url_for('login'))              
+                    flash('Credenciales incorectas', 'Error')
+                    return redirect(url_for('routes_auth.login'))              
 
                 session['user_id'] = data_base_user['id']
                 session['user_name'] = data_base_user['name']
                 session['user_token'] = write_token(data_base_user)
 
-                flash('Bienvinido', 'success')
                 conn.close()
 
-                return redirect(url_for('dashboard'))
+                return redirect(url_for('game.dashboard'))
 
             except mysql.connector.Error as err:
                 if err.errno == errorcode.ER_ACCESS_DENIED_ERROR:
                     response = jsonify({"message": "Something is wrong with your user name or password for DataBase connection"})
                     response.status_code = 403 
-                    print("Something is wrong with your user name or password for DataBase connection")
+                    print("Something is wrong with your user name or password for DataBase connection", response)
 
                 elif err.errno == errorcode.ER_BAD_DB_ERROR:
                     response = jsonify({"message": "Database does not exist"})
                     response.status_code = 404
-                    print("Database does not exist")
+                    print("Database does not exist", response)
 
-                else:
-                    print(err)
+                else:                    
                     db_error = str(err)
                     response = jsonify({"message": db_error})
                     response.status_code = 500
+                    print(response)
 
-                return response
-       
+                return redirect(url_for('routes_auth.login'))        
 
     else: 
         return render_template('login.html', title='Login Dragon Ball TicTacToe')
+    
+
+@routes_auth.route('/logout')
+def logout(): 
+    session.clear()
+    return redirect(url_for('index'))
